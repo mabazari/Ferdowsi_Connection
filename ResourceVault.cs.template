@@ -1,0 +1,21 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Security.Cryptography;
+public static class ResourceVault
+{
+    public static Stream Open(Assembly assembly,string name)
+    {
+        using(Stream resource=assembly.GetManifestResourceStream(name)) {
+            if(resource==null) throw new InvalidDataException("Missing application resource.");
+            byte[] iv=new byte[16]; int position=0;
+            while(position<iv.Length) { int read=resource.Read(iv,position,iv.Length-position); if(read==0) throw new InvalidDataException("Incomplete protected resource."); position+=read; }
+            using(Aes aes=Aes.Create()) {
+                aes.Key=Convert.FromBase64String("@@KEY@@"); aes.IV=iv;
+                using(CryptoStream decrypted=new CryptoStream(resource,aes.CreateDecryptor(),CryptoStreamMode.Read)) {
+                    MemoryStream clear=new MemoryStream(); decrypted.CopyTo(clear); clear.Position=0; return clear;
+                }
+            }
+        }
+    }
+}

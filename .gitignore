@@ -1,0 +1,23 @@
+# Build outputs
+Build/
+*.exe
+*.dll
+*.pdb
+
+# Temporary files
+*.tmp
+*.log
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Validation outputs
+Validation/Offline/
+
+# IDE files
+.vs/
+.vscode/
+bin/
+obj/
